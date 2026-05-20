@@ -1,0 +1,97 @@
+CREATE DATABASE IF NOT EXISTS minimarket;
+USE minimarket;
+
+CREATE TABLE roles (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(5
+  0) NOT NULL UNIQUE
+);
+
+CREATE TABLE users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  full_name VARCHAR(100) NOT NULL,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE user_roles (
+  user_id BIGINT NOT NULL,
+  role_id BIGINT NOT NULL,
+  PRIMARY KEY (user_id, role_id),
+  CONSTRAINT fk_user_roles_user FOREIGN KEY (user_id) REFERENCES users(id),
+  CONSTRAINT fk_user_roles_role FOREIGN KEY (role_id) REFERENCES roles(id)
+);
+
+CREATE TABLE products (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  sku VARCHAR(50) NOT NULL UNIQUE,
+  name VARCHAR(150) NOT NULL,
+  description VARCHAR(255),
+  category VARCHAR(80),
+  price DECIMAL(10,2) NOT NULL,
+  tax_rate DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE inventory (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  product_id BIGINT NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  min_stock INT NOT NULL DEFAULT 5,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_inventory_product FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE sales (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  total DECIMAL(12,2) NOT NULL,
+  tax_total DECIMAL(12,2) NOT NULL,
+  discount_total DECIMAL(12,2) NOT NULL,
+  payment_method VARCHAR(40) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE sale_items (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  sale_id BIGINT NOT NULL,
+  product_id BIGINT NOT NULL,
+  quantity INT NOT NULL,
+  unit_price DECIMAL(10,2) NOT NULL,
+  tax_amount DECIMAL(10,2) NOT NULL,
+  discount_amount DECIMAL(10,2) NOT NULL,
+  CONSTRAINT fk_sale_items_sale FOREIGN KEY (sale_id) REFERENCES sales(id),
+  CONSTRAINT fk_sale_items_product FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE tickets (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  sale_id BIGINT NOT NULL,
+  ticket_number VARCHAR(60) NOT NULL UNIQUE,
+  issued_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_tickets_sale FOREIGN KEY (sale_id) REFERENCES sales(id)
+);
+
+CREATE TABLE access_logs (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  access_type VARCHAR(40) NOT NULL,
+  method VARCHAR(40) NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  message VARCHAR(255),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_access_logs_user FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE inventory_movements (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  product_id BIGINT NOT NULL,
+  movement_type VARCHAR(30) NOT NULL,
+  quantity INT NOT NULL,
+  reference VARCHAR(80),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_inventory_movements_product FOREIGN KEY (product_id) REFERENCES products(id)
+);

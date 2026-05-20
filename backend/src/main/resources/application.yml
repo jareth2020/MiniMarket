@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/minimarket
+    username: root
+    password: Wm1205-2023
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+
+security:
+  jwt:
+    issuer: minimarket
+    secret: change-this-secret-for-prod
+    expiration-minutes: 480
+
+app:
+  websocket:
+    endpoint: /ws
+    topic: /topic/activity
